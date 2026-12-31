@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#050607">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="mark.svg?v=projection" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=device-benchmarks-1"><script src="app.js?v=six-captures-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=energy-2"><script src="app.js?v=six-captures-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -19,9 +19,9 @@
       <a href="#video-compensation">Video compensation</a>
       <a href="#interface">App &amp; web console</a>
       <a href="#abstract">Abstract</a>
+      <a href="#benchmarks">Power and energy efficiency</a>
       <a href="#presentation">Video presentation</a>
       <a href="#captures">Camera-captured results</a>
-      <a href="#benchmarks">Device benchmarks</a>
     </nav>
   </details>
 </header>
@@ -82,6 +82,98 @@
   <section class="band tint" id="abstract" aria-labelledby="abstract-title">
     <div class="prose reveal"><h2 id="abstract-title">Abstract</h2>
       <p>Full projector compensation aims to modify projector input image to compensate for geometric and photometric distortions introduced by a nonplanar, textured projection surface. Mobile deployment of this capability is highly desirable, as it provides user convenience and preserves data privacy by keeping projector inputs on-device, without uploading to external servers. Existing learning-based methods, however, typically require setup-specific training on a desktop-class GPU and computationally expensive inference, limiting self-contained mobile deployment. To solve this problem, we propose MobileComp, which, to the best of our knowledge, is the first framework to enable real-time full projector compensation on a smartphone. MobileComp performs real-time geometric correction and photometric compensation on the smartphone after preparing a compact compensation model on a desktop-class GPU. We further present Setup-Independent MobileComp (SI-MobileComp) to eliminate per-setup training using shared pre-trained weights. We design a compact student network, deployment-aligned quantization, and an asynchronous Android pipeline that overlaps frame preparation with inference on the smartphone-integrated neural processing unit (NPU). This pipeline integrates smartphone-based reference acquisition, setup initialization, video decoding, geometric correction, and NPU-based photometric compensation to form a complete mobile compensation system. Evaluations across diverse setups show that MobileComp achieves real-time video compensation on a smartphone, outperforming desktop-oriented baselines that run at less than 1 FPS on the same device with a speedup of over 60x.</p>
+    </div>
+  </section>
+
+  <section id="benchmarks" aria-labelledby="benchmarks-title">
+    <div class="efficiency reveal">
+      <h2 id="benchmarks-title">Power and energy efficiency</h2>
+      <p class="efficiency-intro">At full speed, MobileComp uses <strong>75.3 mJ</strong> per frame, compared with <strong>11.17 J</strong> for CompenHR.</p>
+      <figure>
+        <!-- Means from the three-run phone energy measurements. Each spread preserves
+             the error bar span from the paper, rescaled to the displayed axis. -->
+        <div class="efficiency-plots">
+          <div class="plot power-plot">
+            <h3 id="power-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 2 4 14h7l-.6 8L20 10h-7z"/></svg>
+              Device power
+            </h3>
+            <!-- Linear axis, 0–6 W. -->
+            <ul aria-labelledby="power-title">
+              <li class="mobile" style="--end: 78.817%; --spread: 1.493%">
+                <span class="method-name">MobileComp <small>Uncapped</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">4.73 W</span>
+              </li>
+              <li class="si" style="--end: 84.967%; --spread: 5.970%">
+                <span class="method-name">SI-MobileComp <small>Uncapped</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">5.10 W</span>
+              </li>
+              <li class="mobile" style="--end: 47.117%; --spread: 0.746%">
+                <span class="method-name">MobileComp <small>30 FPS cap</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">2.83 W</span>
+              </li>
+              <li class="si" style="--end: 61.017%; --spread: 0.498%">
+                <span class="method-name">SI-MobileComp <small>30 FPS cap</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">3.66 W</span>
+              </li>
+              <li class="baseline" style="--end: 39.233%; --spread: 0.498%">
+                <span class="method-name">CompenHR</span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">2.35 W</span>
+              </li>
+              <li class="baseline" style="--end: 41.933%; --spread: 0.996%">
+                <span class="method-name">CompenRT</span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">2.52 W</span>
+              </li>
+              <li class="baseline" style="--end: 40.800%; --spread: 0.746%">
+                <span class="method-name">CompenNeSt++</span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">2.45 W</span>
+              </li>
+            </ul>
+            <div class="scale" aria-hidden="true"><span>0</span><span>2 W</span><span>4 W</span><span>6 W</span></div>
+            <p class="plot-note"><span class="idle-key" aria-hidden="true"></span>Screen-on idle · 0.74 W</p>
+          </div>
+          <div class="plot energy-plot">
+            <h3 id="energy-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="15" height="12" rx="2"/><path d="M3 8v9a3 3 0 0 0 3 3h11m-5-13 5 3-5 3z"/></svg>
+              Energy per frame
+            </h3>
+            <!-- Logarithmic axis, 10 mJ–100 J. -->
+            <ul aria-labelledby="energy-title">
+              <li class="mobile" style="--end: 21.921%; --spread: 0.251%">
+                <span class="method-name">MobileComp <small>Uncapped</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">75.3 mJ</span>
+              </li>
+              <li class="si" style="--end: 26.022%; --spread: 0.251%">
+                <span class="method-name">SI-MobileComp <small>Uncapped</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">109.9 mJ</span>
+              </li>
+              <li class="mobile" style="--end: 25.000%; --spread: 0.251%">
+                <span class="method-name">MobileComp <small>30 FPS cap</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">100.0 mJ</span>
+              </li>
+              <li class="si" style="--end: 27.774%; --spread: 0.253%">
+                <span class="method-name">SI-MobileComp <small>30 FPS cap</small></span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">129.1 mJ</span>
+              </li>
+              <li class="baseline" style="--end: 76.201%; --spread: 0.251%">
+                <span class="method-name">CompenHR</span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">11.17 J</span>
+              </li>
+              <li class="baseline" style="--end: 87.737%; --spread: 0.502%">
+                <span class="method-name">CompenRT</span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">32.32 J</span>
+              </li>
+              <li class="baseline" style="--end: 97.823%; --spread: 0.251%">
+                <span class="method-name">CompenNeSt++</span>
+                <span class="meter" aria-hidden="true"></span><span class="reading">81.83 J</span>
+              </li>
+            </ul>
+            <div class="scale" aria-hidden="true"><span>10 mJ</span><span>100 mJ</span><span>1 J</span><span>10 J</span><span>100 J</span></div>
+            <p class="plot-note">Log scale · 10× per step</p>
+          </div>
+        </div>
+        <figcaption>Measured on a Xiaomi 13 Pro at 600&nbsp;×&nbsp;600 output. Error bars show ±1 standard deviation across three runs.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -162,49 +254,6 @@
       <p id="capture-status" class="sr-only" role="status"></p>
     </div>
   </section>
-
-  <section class="band" id="benchmarks" aria-labelledby="benchmarks-title">
-    <div class="wide">
-      <h2 id="benchmarks-title">Device Benchmarks</h2>
-      <div class="benchmark-figures">
-        <figure>
-          <div class="benchmark-chart">
-            <div class="benchmark-panel">
-              <img src="assets/power-energy-efficiency.png" loading="lazy" width="2200" height="840"
-                   alt="Mean device power for three baselines, MobileComp, and SI-MobileComp, with a screen-on idle reference at 0.74 watts.">
-            </div>
-            <div class="benchmark-panel">
-              <img src="assets/power-energy-efficiency.png" loading="lazy" width="2200" height="840"
-                   alt="Energy per frame on a logarithmic scale. The baselines use 11.2 to 81.8 joules per frame and the mobile variants use 75 to 129 millijoules per frame.">
-            </div>
-          </div>
-          <figcaption class="benchmark-caption">
-            <h3>Power Consumption and Energy Efficiency</h3>
-            <p>Mean device power and energy per frame at 600 × 600 output on the Xiaomi 13 Pro. Error bars show one standard deviation over three runs.</p>
-            <a href="assets/power-energy-efficiency.png" target="_blank" rel="noopener" aria-label="Open the full-size power and energy efficiency figure in a new tab">Open full-size figure</a>
-          </figcaption>
-        </figure>
-        <figure>
-          <div class="benchmark-chart">
-            <div class="benchmark-panel">
-              <img src="assets/latency-memory-scaling.png" loading="lazy" width="2200" height="836"
-                   alt="Per-frame stage times and end-to-end FPS at 600 by 600, 720p, and 1080p, with a 33.3 millisecond reference for 30 FPS.">
-            </div>
-            <div class="benchmark-panel">
-              <img src="assets/latency-memory-scaling.png" loading="lazy" width="2200" height="836"
-                   alt="Peak process memory for MobileComp and SI-MobileComp at three resolutions, rising from 252 and 496 MiB at 600 by 600 to 738 and 1081 MiB at 1080p.">
-            </div>
-          </div>
-          <figcaption class="benchmark-caption">
-            <h3>Latency and Memory Scaling</h3>
-            <p>Stage times, end-to-end FPS, and peak process memory at three resolutions on the Xiaomi 13 Pro. Stage times exclude decoding. The FPS measurement includes decoding and stage overlap.</p>
-            <a href="assets/latency-memory-scaling.png" target="_blank" rel="noopener" aria-label="Open the full-size latency and memory scaling figure in a new tab">Open full-size figure</a>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
 </main>
 <dialog id="ui-lightbox" aria-labelledby="ui-lightbox-title">
   <div class="lightbox-toolbar"><h2 id="ui-lightbox-title">MobileComp interface</h2><button type="button" id="ui-lightbox-close" aria-label="Close screenshot">×</button></div>

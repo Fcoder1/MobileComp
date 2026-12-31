@@ -263,26 +263,183 @@ html:has(body.reduced-motion) { scroll-behavior: auto; }
 .capture-toolbar .choice select { font-size: 18px; }
 @media (max-width: 1000px) { .capture-toolbar .choice select { font-size: 16px; } }
 
-#benchmarks { padding-top: 12px; }
-.benchmark-figures { display: grid; gap: 34px; }
-.benchmark-chart {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: clamp(11px, 2vw, 20px);
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: #fff;
-  overflow: hidden;
+/* Shared method labels sit between the two plots on wide screens. */
+#benchmarks {
+  padding: clamp(48px, 6vw, 76px) 0 36px;
+  background: radial-gradient(ellipse 58% 48% at 50% 39%, #102d3545, transparent);
 }
-/* Display each half of the original figure separately so the plots can stack on phones. */
-.benchmark-panel { overflow: hidden; }
-.benchmark-panel img { width: 200%; max-width: none; height: auto; }
-.benchmark-panel + .benchmark-panel img { margin-left: -100%; }
-.benchmark-caption { padding: 14px 2px 0; }
-.benchmark-caption h3 { font-size: 1.125rem; line-height: 1.35; }
-.benchmark-caption p { margin: 5px 0 6px; font-size: 0.9375rem; }
-.benchmark-caption a { display: inline-block; padding: 4px 0; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; }
-
-@media (max-width: 640px) {
-  .benchmark-chart { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.efficiency {
+  width: min(1040px, calc(100% - 48px));
+  margin: auto;
+  text-align: center;
+}
+.efficiency h2 {
+  margin-bottom: 14px;
+  font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -.04em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.efficiency h2::after { display: none; }
+.efficiency-intro { font-size: clamp(16px, 1.6vw, 18px); text-wrap: balance; }
+.efficiency-intro strong { white-space: nowrap; }
+.efficiency-intro strong:first-child { color: #71eadc; }
+.efficiency-plots {
+  --names: 176px;
+  --numbers: 94px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: var(--names);
+  margin: 40px 0 28px;
+  font-variant-numeric: tabular-nums;
+}
+.power-plot { --steps: 3; }
+.energy-plot { --steps: 4; }
+.plot h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 20px;
+  letter-spacing: -.025em;
+}
+.plot h3 svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: var(--link);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+.plot ul {
+  position: relative;
+  padding: 0;
+  margin: 18px 0 10px;
+  list-style: none;
+}
+.plot ul::before, .power-plot ul::after {
+  position: absolute;
+  inset: 0 var(--numbers) 0 0;
+  content: "";
+  pointer-events: none;
+}
+.plot ul::before {
+  background: linear-gradient(to right, #9cdcff20 1px, transparent 1px) 0 0 / calc(100% / var(--steps)) 100%;
+  box-shadow: inset -1px 0 #9cdcff20;
+}
+.plot li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--numbers);
+  position: relative;
+  align-items: center;
+  height: 46px;
+  line-height: 1.25;
+}
+.plot li.mobile { --start: #166e6b; --end-color: #63edde; --label: #88f2e7; }
+.plot li.si { --start: #22557f; --end-color: #80c5ff; --label: #a6d7ff; }
+.plot li.baseline { --start: #34414e; --end-color: #8396a6; --label: #c1cbd3; }
+.plot li:nth-child(3), .plot li:nth-child(5) { margin-top: 10px; }
+.method-name { font-weight: 550; color: var(--label); }
+.method-name small {
+  display: block;
+  margin-top: 1px;
+  color: #a2b4c0;
+  font-size: 12px;
+  font-weight: 450;
+}
+.reading { text-align: right; font-size: 16px; color: var(--ink); font-weight: 550; }
+.baseline .reading { color: #c1cbd3; }
+.meter { height: 18px; position: relative; }
+.meter::before, .meter::after { content: ""; position: absolute; left: 0; }
+.meter::before {
+  top: 0;
+  height: 100%;
+  width: var(--end);
+  border-radius: 2px 4px 4px 2px;
+  background: linear-gradient(90deg, var(--start), var(--end-color));
+  transform-origin: left;
+  transition: transform .78s cubic-bezier(.2,.72,.26,1);
+}
+.meter::after {
+  left: var(--end);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 9px;
+  width: var(--spread);
+  background: linear-gradient(#f2fdff, #f2fdff) center / 100% 1px no-repeat;
+  box-shadow: 1px 0 #f2fdff, -1px 0 #f2fdff;
+  filter: drop-shadow(0 0 1px #07141b);
+  transition: opacity .2s .65s;
+}
+.pending-reveal .meter::before { transform: scaleX(0); }
+.pending-reveal .meter::after { opacity: 0; }
+.power-plot ul::after {
+  width: calc((100% - var(--numbers)) * .124); /* 0.744 W on the 0–6 W axis */
+  border-right: 1px dashed #d0eafaad;
+}
+.scale {
+  position: relative;
+  width: calc(100% - var(--numbers));
+  height: 20px;
+  color: #a4b4c0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.scale span { position: absolute; transform: translateX(-50%); }
+.scale span:first-child { left: 0; }
+.scale span:nth-child(2) { left: calc(100% / var(--steps)); }
+.scale span:nth-child(3) { left: calc(200% / var(--steps)); }
+.scale span:nth-child(4) { left: calc(300% / var(--steps)); }
+.scale span:last-child { left: 100%; }
+.plot-note {
+  margin-top: 18px;
+  color: #b4c4ce;
+  font-size: 14px;
+}
+.idle-key { display: inline-block; width: 22px; border-top: 1px dashed #d0eafa; margin: 0 8px 4px 0; }
+.efficiency figcaption {
+  color: #97a8b5;
+  font-size: 14px;
+  text-wrap: balance;
+}
+@media (min-width: 821px) {
+  .power-plot .method-name { position: absolute; left: 100%; width: var(--names); }
+  .energy-plot .method-name { position: absolute; clip-path: inset(50%); }
+  .power-plot li { grid-template-columns: var(--numbers) minmax(0,1fr); }
+  .power-plot .reading { order: -1; text-align: left; }
+  .power-plot .meter { transform: scaleX(-1); }
+  .power-plot ul::before { inset-inline: var(--numbers) 0; }
+  .power-plot ul::after { inset-inline: auto 0; border-left: 1px dashed #d0eafaad; border-right: none; }
+  .power-plot .scale { margin-left: auto; transform: scaleX(-1); }
+  .power-plot .scale span { transform: translateX(-50%) scaleX(-1); }
+  .power-plot h3, .power-plot .plot-note { padding-left: var(--numbers); }
+  .energy-plot h3, .energy-plot .plot-note { padding-right: var(--numbers); }
+}
+@media (max-width: 820px) {
+  .efficiency { width: min(600px, calc(100% - 40px)); }
+  .efficiency-plots { grid-template-columns: minmax(0,1fr); gap: 36px; --numbers: 0px; margin: 32px 0 24px; }
+  .plot li { grid-template-columns: 1fr auto; height: auto; row-gap: 7px; padding-block: 7px; }
+  .method-name { text-align: left; }
+  .method-name small { display: inline; margin-left: 5px; }
+  .plot li:nth-child(3), .plot li:nth-child(5) { margin-top: 4px; }
+  .meter { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+  .plot ul::before, .power-plot ul::after { display: none; }
+  .power-plot li::after {
+    content: "";
+    position: absolute;
+    left: 12.4%;
+    bottom: 5px;
+    height: 16px;
+    border-left: 1px dashed #e2f7ff;
+  }
+  .scale { border-top: 1px solid var(--edge); height: 26px; padding-top: 5px; }
+  .scale span:first-child { transform: none; }
+  .scale span:last-child { transform: translateX(-100%); }
+  .plot-note { margin-top: 12px; }
+}
+@media (max-width: 380px) {
+  .method-name, .reading { font-size: 14px; }
+  .method-name small { font-size: 11px; margin-left: 1px; }
+  .scale { font-size: 12px; }
 }
