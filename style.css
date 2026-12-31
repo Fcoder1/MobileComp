@@ -262,3 +262,27 @@ html:has(body.reduced-motion) { scroll-behavior: auto; }
 
 .capture-toolbar .choice select { font-size: 18px; }
 @media (max-width: 1000px) { .capture-toolbar .choice select { font-size: 16px; } }
+
+#benchmarks { padding-top: 12px; }
+.benchmark-figures { display: grid; gap: 34px; }
+.benchmark-chart {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: clamp(11px, 2vw, 20px);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+/* Display each half of the original figure separately so the plots can stack on phones. */
+.benchmark-panel { overflow: hidden; }
+.benchmark-panel img { width: 200%; max-width: none; height: auto; }
+.benchmark-panel + .benchmark-panel img { margin-left: -100%; }
+.benchmark-caption { padding: 14px 2px 0; }
+.benchmark-caption h3 { font-size: 1.125rem; line-height: 1.35; }
+.benchmark-caption p { margin: 5px 0 6px; font-size: 0.9375rem; }
+.benchmark-caption a { display: inline-block; padding: 4px 0; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .benchmark-chart { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
