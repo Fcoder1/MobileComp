@@ -417,7 +417,7 @@ html:has(body.reduced-motion) { scroll-behavior: auto; }
 @media (width < 56em) {
   .efficiency { width: min(600px, calc(100% - 40px)); }
   .efficiency-plots { grid-template-columns: minmax(0,1fr); gap: 36px; --numbers: 0px; margin: 32px 0 24px; }
-  .plot li { grid-template-columns: 1fr auto; height: auto; row-gap: 7px; padding-block: 7px; }
+  .plot li { grid-template-columns: 1fr auto; height: auto; gap: 7px 10px; padding-block: 7px; }
   .method-name { text-align: left; }
   .method-name small { display: inline; margin-left: 5px; }
   .plot li:nth-child(3), .plot li:nth-child(5) { margin-top: 4px; }
@@ -442,158 +442,28 @@ html:has(body.reduced-motion) { scroll-behavior: auto; }
   .scale { font-size: clamp(.8125rem, 4vw, .875rem); }
 }
 
-/* Selecting a method links the measurements on both sides of the plot. */
-.efficiency-plots { position: relative; }
-.compare-trigger, .comparison-swap, .comparison-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #101d22;
-  border: 1px solid #345360;
-  border-radius: 99px;
-  color: var(--link);
-  cursor: pointer;
-  transition: background .2s, border-color .2s;
-}
-.compare-trigger[hidden] { display: none; }
-.compare-trigger {
-  justify-self: center;
-  min-height: 42px;
-  padding: 6px 17px;
-  font-size: 1rem;
-  font-weight: 550;
-  gap: 8px;
-}
-.compare-trigger svg, .comparison-swap svg {
-  width: 1.2em;
-  height: 1.2em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-:is(.compare-trigger, .comparison-swap, .comparison-close):hover {
-  background: #1d3540;
-  border-color: #8ccbdd;
-}
-.run-action {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: transparent;
-  border: 0;
-  border-radius: 9px;
-  cursor: pointer;
-  padding: 0;
-  touch-action: manipulation;
-}
-.run-action:focus-visible { outline-offset: 1px; }
-.hover-fps { display: none; color: var(--ink); font-size: .875rem; font-weight: 500; }
-.plot li { transition: opacity .2s; }
+/* Linked power and energy highlights, with measured FPS next to the limit. */
+.plot li { transition: opacity .2s; border-radius: 8px; }
 .efficiency-plots:has(.is-active) li:not(.is-active) { opacity: .68; }
 .plot li.is-active .meter::before { filter: brightness(1.17) drop-shadow(0 0 7px var(--start)); }
 .plot li.is-active .reading { color: var(--label); }
+.hover-fps { display: none; white-space: nowrap; color: var(--ink); font-size: .875rem; font-weight: 500; }
+.is-active .hover-fps { display: inline; }
 @media (min-width: 56em) {
-  .compare-trigger { position: absolute; top: -3px; left: 50%; transform: translateX(-50%); }
-  .power-plot .run-action { width: calc(200% + var(--names)); }
-  .energy-plot .run-action { display: none; }
-  .is-active .hover-fps { display: inline; }
-  .is-active .method-name > .hover-fps { display: block; margin-top: 1px; }
+  .power-plot .method-name { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .is-active small .hover-fps::before { content: " · "; }
+  .is-active .method-name > .hover-fps { margin-top: 1px; }
 }
 @media (width < 56em) {
-  .compare-trigger { margin-bottom: -14px; }
+  .is-active .method-name small > :first-child { display: none; }
+  .is-active .method-name > .hover-fps { margin-left: 6px; }
+  .is-active small .hover-fps { font-size: inherit; }
 }
-
-/* Pairwise comparison uses the measured values before display rounding. */
-html:has(#run-comparison[open]) { overflow: hidden; }
-#run-comparison {
-  width: min(45rem, calc(100% - 28px));
-  max-width: none;
-  max-height: 92dvh;
-  padding: 0;
-  border: 1px solid #344952;
-  border-radius: 23px;
-  color: var(--body);
-  background: radial-gradient(ellipse at 30% 0%, #14262d, transparent 65%), #0a1014;
-  box-shadow: 0 24px 90px #000b;
-  scroll-behavior: auto;
-  overscroll-behavior: contain;
+@media (max-width: 380px) {
+  .hover-fps { font-size: .8125rem; }
+  .is-active .method-name > .hover-fps { margin-left: 2px; }
 }
-#run-comparison::backdrop { background: #000a; backdrop-filter: blur(6px); }
-.comparison-body { padding: 26px 32px 24px; }
-.comparison-top, .metric-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.comparison-top h2 { margin: 0; font-size: clamp(1.375rem, 3.3vw, 1.875rem); text-align: left; }
-.comparison-top h2::after { display: none; }
-.comparison-close, .comparison-swap { width: 40px; height: 40px; flex: none; }
-.comparison-close { font-size: 1.65rem; color: var(--ink); background: transparent; border-color: #344952; }
-.comparison-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin: 22px 0 6px;
-}
-.run-a { --series: #85c8ff; }
-.run-b { --series: #69e9d9; }
-.comparison-filters label {
-  display: flex;
-  gap: 8px;
-  padding: 0 10px 0 14px;
-  align-items: center;
-  background: #0b151b;
-  border: 1px solid #344952;
-  border-radius: 11px;
-}
-.comparison-filters label:focus-within { outline: 2px solid var(--link); outline-offset: 2px; }
-.comparison-filters label span, .metric-row > span:first-child { font-size: .9375rem; font-weight: 650; color: var(--series); }
-.comparison-filters select {
-  background: #0b151b;
-  color: var(--ink);
-  min-width: 0;
-  flex: 1;
-  font-size: 1rem;
-  padding: 12px 0;
-  border: 0;
-  cursor: pointer;
-  outline: none;
-}
-.comparison-metrics { font-variant-numeric: tabular-nums; }
-.metric { padding: 18px 0; border-bottom: 1px solid var(--edge); }
-.metric-heading { margin-bottom: 9px; }
-.metric h3 { font-size: 1.125rem; letter-spacing: -.015em; }
-.metric-change { font-size: 1.125rem; font-weight: 600; color: #94ece3; }
-.metric-row { display: grid; grid-template-columns: 1rem minmax(0, 1fr) 7rem; gap: 12px; align-items: center; }
-.metric-row + .metric-row { margin-top: 4px; }
-.metric-row strong { font-size: 1.0625rem; font-weight: 500; text-align: right; }
-.metric-track { height: 9px; border-radius: 6px; background: #1c2a32; }
-.metric-track::before {
-  content: "";
-  display: block;
-  width: var(--amount);
-  height: 100%;
-  border-radius: inherit;
-  background-color: var(--series);
-  background-image: linear-gradient(to right, #0a172093, transparent);
-  transition: width .36s cubic-bezier(.2,.72,.26,1);
-}
-.comparison-note { margin: 16px 0 0; font-size: .9375rem; text-wrap: balance; }
-@media (max-width: 46em) {
-  .comparison-body { padding: 18px; }
-  .comparison-filters { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; margin-top: 14px; }
-  .comparison-swap { grid-column: 2; grid-row: 1 / span 2; }
-  .comparison-swap svg { transform: rotate(90deg); }
-  .comparison-filters label { gap: 4px; padding-inline: 8px 4px; }
-  .comparison-filters select { padding-block: 10px; }
-  .metric { padding-block: 13px; }
-  .metric-heading { margin-bottom: 5px; }
-  .metric-row { gap: 6px; grid-template-columns: 1rem minmax(0,1fr) 6.5rem; }
-  .metric h3, .metric-change, .metric-row strong { font-size: 1rem; }
-  .comparison-note { font-size: .875rem; margin-top: 12px; }
-}
-@media (max-width: 24em) {
-  .comparison-body { padding: 14px 12px; }
-  .comparison-filters { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 8px; }
-  .comparison-swap { grid-area: auto; justify-self: center; height: 34px; width: 56px; }
-  .metric { padding-block: 10px; }
+@media (max-width: 22em) {
+  .method-name { display: flex; flex-direction: column; justify-content: center; min-height: 2.4rem; }
+  .method-name small, .is-active .method-name > .hover-fps { margin-left: 0; }
 }

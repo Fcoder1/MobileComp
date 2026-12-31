@@ -107,120 +107,39 @@ uiLightbox.addEventListener('click', event => {
   }
 });
 
-// Keep the original plots readable without JavaScript. Add one target per
-// paired row on desktop and one per bar when the plots are stacked.
-function enableRunComparison() {
-  const plots = document.querySelector('.efficiency-plots');
-  const dialog = document.getElementById('run-comparison');
-  if (!dialog?.showModal || !plots) return;
+// Highlight both measurements for the same run, including the stacked phone layout.
+const plots = document.querySelector('.efficiency-plots');
+const runRows = plots.querySelectorAll('[data-run]');
 
-  const trigger = plots.querySelector('.compare-trigger');
-  const a = dialog.querySelector('#run-a');
-  const b = dialog.querySelector('#run-b');
-  const container = dialog.querySelector('.comparison-metrics');
-  const template = document.getElementById('comparison-metric');
-  const runs = new Map();
-  const metrics = [
-    ['watts', 'Device power', value => value.toFixed(2) + ' W'],
-    ['mj', 'Energy per frame', value => value >= 1000
-      ? (value / 1000).toFixed(2) + ' J' : value.toFixed(1) + ' mJ'],
-    ['fps', 'Frame rate', value => value.toFixed(value < 1 ? 4 : 2) + ' FPS']
-  ].map(([key, title, format]) => {
-    const metric = template.content.firstElementChild.cloneNode(true);
-    metric.querySelector('h3').textContent = title;
-    container.append(metric);
-    return { key, format, rows: metric.querySelectorAll('.metric-row'), change: metric.querySelector('.metric-change') };
-  });
-
-  function changeLabel(from, to) {
-    const ratio = to / from;
-    // Large increases are easier to read as multiples. Keep small nonzero
-    // frame rates distinct from a complete (100%) drop.
-    if (ratio >= 10) return ratio.toLocaleString('en-US', { maximumFractionDigits: 1 }) + '×';
-    const percent = (ratio - 1) * 100;
-    return (percent > 0 ? '+' : '−') + Math.abs(percent).toFixed(ratio < .01 ? 2 : 1) + '%';
-  }
-
-  function updateComparison() {
-    const pair = [runs.get(a.value), runs.get(b.value)];
-    for (const [select, other] of [[a, b], [b, a]]) {
-      for (const option of select.options) option.disabled = option.value === other.value;
-    }
-    for (const { key, format, rows, change } of metrics) {
-      const values = pair.map(run => Number(run[key]));
-      change.textContent = changeLabel(values[0], values[1]);
-      rows.forEach((row, index) => {
-        row.querySelector('strong').textContent = format(values[index]);
-        row.style.setProperty('--amount', (values[index] / Math.max(...values)) * 100 + '%');
-      });
-    }
-  }
-
-  function openComparison(id) {
-    if (id) {
-      a.value = id;
-      const counterpart = id.endsWith('-30') ? id.slice(0, -3) : id + '-30';
-      b.value = runs.has(counterpart) ? counterpart : 'mobile';
-    }
-    updateComparison();
-    dialog.showModal();
-    dialog.scrollTop = 0;
-  }
-
-  const bars = plots.querySelectorAll('[data-run]');
-  function highlight(id) {
-    bars.forEach(bar => bar.classList.toggle('is-active', bar.dataset.run === id));
-  }
-
-  for (const power of plots.querySelectorAll('.power-plot [data-run]')) {
-    const data = power.dataset;
-    const energy = plots.querySelector('.energy-plot [data-run="' + data.run + '"]');
-    const label = power.querySelector('.method-name');
-    const mode = label.querySelector('small');
-    const name = label.firstChild.textContent.trim() + (mode ? ' · ' + mode.textContent : '');
-    runs.set(data.run, data);
-    for (const select of [a, b]) select.add(new Option(name, data.run));
-
-    const rate = document.createElement('span');
-    rate.className = 'hover-fps';
-    rate.textContent = (mode ? ' · ' : '') + data.fps + ' FPS';
-    rate.setAttribute('aria-hidden', 'true');
-    (mode || label).append(rate);
-
-    for (const bar of [power, energy]) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'run-action';
-      button.setAttribute('aria-label', 'Compare ' + name + ', ' + data.fps + ' FPS');
-      button.setAttribute('aria-haspopup', 'dialog');
-      button.setAttribute('aria-controls', dialog.id);
-      button.addEventListener('pointerenter', () => highlight(data.run));
-      button.addEventListener('pointerleave', () => {
-        if (!dialog.open && !button.matches(':focus-visible')) highlight(null);
-      });
-      button.addEventListener('focus', () => highlight(data.run));
-      button.addEventListener('blur', () => { if (!dialog.open) highlight(null); });
-      button.addEventListener('click', () => openComparison(data.run));
-      bar.append(button);
-    }
-  }
-
-  a.value = 'mobile';
-  b.value = 'mobile-30';
-  a.addEventListener('change', updateComparison);
-  b.addEventListener('change', updateComparison);
-  dialog.querySelector('.comparison-swap').addEventListener('click', () => {
-    [a.value, b.value] = [b.value, a.value];
-    updateComparison();
-  });
-  dialog.querySelector('.comparison-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => {
-    const active = plots.querySelector('.run-action:is(:focus-visible, :hover)');
-    highlight(active?.parentElement.dataset.run);
-  });
-  trigger.addEventListener('click', () => openComparison());
-  trigger.hidden = false;
+function highlightRun(id) {
+  runRows.forEach(row => row.classList.toggle('is-active', row.dataset.run === id));
 }
 
-enableRunComparison();
+for (const power of plots.querySelectorAll('[data-fps]')) {
+  const { run, fps } = power.dataset;
+  const energy = plots.querySelector('.energy-plot [data-run="' + run + '"]');
+  for (const row of [power, energy]) {
+    const label = row.querySelector('.method-name');
+    const limit = label.querySelector('small');
+    const rate = document.createElement('span');
+    rate.className = 'hover-fps';
+    rate.textContent = fps + ' FPS';
+    if (limit) {
+      const mode = document.createElement('span');
+      mode.textContent = limit.textContent;
+      limit.replaceChildren(mode, rate);
+    } else {
+      label.append(' ', rate);
+    }
+    row.tabIndex = 0;
+    row.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') highlightRun(run);
+    });
+    row.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch') highlightRun(plots.querySelector('li:focus-visible')?.dataset.run);
+    });
+    row.addEventListener('focus', () => highlightRun(run));
+    row.addEventListener('blur', () => highlightRun(null));
+    row.addEventListener('click', () => row.focus({ preventScroll: true }));
+  }
+}
